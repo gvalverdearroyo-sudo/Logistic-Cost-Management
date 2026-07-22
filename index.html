@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logistics Cost Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">LCM</div>
+      <div>
+        <h1>Logistics Cost Manager</h1>
+        <p>Demo funcional</p>
+      </div>
+    </div>
+
+    <button id="btnNuevoEmbarque" class="btn btn-primary full">+ Nuevo embarque</button>
+    <button id="btnCasoDemo" class="btn btn-secondary full">Cargar caso de ejemplo</button>
+
+    <div class="sidebar-title">Embarques guardados</div>
+    <div id="listaEmbarques" class="shipment-list"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">Gestión logística</span>
+        <h2 id="tituloPagina">Panel de embarques</h2>
+      </div>
+      <div class="local-badge">● Guardado local</div>
+    </header>
+
+    <section id="vistaInicio" class="welcome">
+      <div class="welcome-card">
+        <div class="welcome-icon">✦</div>
+        <h2>Distribuye los costos logísticos de cada AWB</h2>
+        <p>
+          Registra pedidos, pesos y costos. El sistema calcula automáticamente
+          la participación y el costo asignado a cada pedido.
+        </p>
+        <div class="actions-center">
+          <button id="btnInicioNuevo" class="btn btn-primary">Crear embarque</button>
+          <button id="btnInicioDemo" class="btn btn-secondary">Probar ejemplo</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="vistaEmbarque" class="content hidden">
+      <div class="summary-hero">
+        <div>
+          <span class="eyebrow light">AWB seleccionado</span>
+          <h2 id="awbActual">-</h2>
+          <p id="metaEmbarque">-</p>
+        </div>
+
+        <div class="summary-grid">
+          <div class="metric">
+            <span>Peso total</span>
+            <strong id="pesoTotal">0 kg</strong>
+          </div>
+          <div class="metric">
+            <span>Total cajas</span>
+            <strong id="cajasTotal">0</strong>
+          </div>
+          <div class="metric">
+            <span>Costo total</span>
+            <strong id="costoTotal">Sin costos</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-target="panelPedidos">Pedidos</button>
+        <button class="tab" data-target="panelCostos">Costos</button>
+        <button class="tab" data-target="panelDistribucion">Distribución</button>
+      </div>
+
+      <section id="panelPedidos" class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>Pedidos del embarque</h3>
+            <p>El peso bruto define la participación de cada pedido.</p>
+          </div>
+          <button id="btnAgregarPedido" class="btn btn-primary">+ Agregar pedido</button>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>Pedido</th>
+                <th>Cultivo</th>
+                <th>Configuración</th>
+                <th>Cajas</th>
+                <th>Peso bruto</th>
+                <th>Participación</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tablaPedidos"></tbody>
+          </table>
+          <div id="sinPedidos" class="empty">No hay pedidos registrados.</div>
+        </div>
+      </section>
+
+      <section id="panelCostos" class="panel hidden">
+        <div class="panel-header">
+          <div>
+            <h3>Costos logísticos</h3>
+            <p>Agrega facturas y sobrecostos conforme vayan llegando.</p>
+          </div>
+          <button id="btnAgregarCosto" class="btn btn-primary">+ Agregar costo</button>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>Concepto</th>
+                <th>Monto</th>
+                <th>Moneda</th>
+                <th>Documento</th>
+                <th>Fecha</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tablaCostos"></tbody>
+          </table>
+          <div id="sinCostos" class="empty">No hay costos registrados.</div>
+        </div>
+      </section>
+
+      <section id="panelDistribucion" class="panel hidden">
+        <div class="panel-header">
+          <div>
+            <h3>Distribución proporcional</h3>
+            <p>Cada concepto se distribuye según el peso bruto.</p>
+          </div>
+        </div>
+        <div id="distribucion"></div>
+        <div id="sinDistribucion" class="empty distribution-empty">
+          Registra al menos un pedido y un costo para ver la distribución.
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="modalEmbarque" class="modal">
+    <form id="formEmbarque">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">Nuevo registro</span>
+          <h3>Crear embarque</h3>
+        </div>
+        <button type="button" class="close" data-close="modalEmbarque">×</button>
+      </div>
+      <label>
+        Número de AWB
+        <input id="inputAwb" type="text" placeholder="Ej. 172-00000000" required />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close="modalEmbarque">Cancelar</button>
+        <button class="btn btn-primary" type="submit">Crear</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modalPedido" class="modal">
+    <form id="formPedido">
+      <input id="editPedidoId" type="hidden" />
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">Nuevo pedido</span>
+          <h3 id="tituloModalPedido">Agregar pedido</h3>
+        </div>
+        <button type="button" class="close" data-close="modalPedido">×</button>
+      </div>
+
+      <div class="form-grid">
+        <label class="full-row">
+          Número o nombre del pedido
+          <input id="inputPedido" type="text" placeholder="Ej. Pedido 1" required />
+        </label>
+        <label>
+          Cultivo
+          <input id="inputCultivo" type="text" placeholder="Ej. Higo" required />
+        </label>
+        <label>
+          Configuración
+          <input id="inputConfiguracion" type="text" placeholder="Ej. Caja 2 kg" />
+        </label>
+        <label>
+          Cantidad de cajas
+          <input id="inputCajas" type="number" min="0" step="1" required />
+        </label>
+        <label>
+          Peso bruto en kg
+          <input id="inputPeso" type="number" min="0.01" step="0.01" required />
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close="modalPedido">Cancelar</button>
+        <button id="btnGuardarPedido" class="btn btn-primary" type="submit">Guardar pedido</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modalCosto" class="modal">
+    <form id="formCosto">
+      <input id="editCostoId" type="hidden" />
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">Nuevo costo</span>
+          <h3 id="tituloModalCosto">Agregar costo logístico</h3>
+        </div>
+        <button type="button" class="close" data-close="modalCosto">×</button>
+      </div>
+
+      <div class="form-grid">
+        <label class="full-row">
+          Concepto
+          <input id="inputConcepto" type="text" placeholder="Ej. Flete aéreo" required />
+        </label>
+        <label>
+          Monto
+          <input id="inputMonto" type="number" min="0" step="0.01" required />
+        </label>
+        <label>
+          Moneda
+          <select id="inputMoneda">
+            <option value="USD">USD</option>
+            <option value="PEN">PEN</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </label>
+        <label>
+          Factura o documento
+          <input id="inputDocumento" type="text" placeholder="Opcional" />
+        </label>
+        <label>
+          Fecha de registro
+          <input id="inputFecha" type="date" required />
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close="modalCosto">Cancelar</button>
+        <button id="btnGuardarCosto" class="btn btn-primary" type="submit">Guardar costo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
